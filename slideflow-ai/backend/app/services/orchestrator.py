@@ -69,14 +69,6 @@ class MasterOrchestrator:
                 job
             )
             
-            # User explicitly requested to remove first 2 slides
-            if len(processed_slides) > 2:
-                logger.info("Removing first 2 slides as requested")
-                processed_slides = processed_slides[2:]
-                # Re-index slides so they start from 0
-                for i, slide in enumerate(processed_slides):
-                    slide.index = i
-            
             # Step 3: Build ReactFlow graph
             logger.info("Step 3: Building ReactFlow graph...")
             reactflow_output = await self._build_reactflow(processed_slides, theme)
