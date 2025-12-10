@@ -132,7 +132,15 @@ class ReactFlowBuilderAgent(BaseAgent):
         )
         
         # Parse into Pydantic models
-        nodes = [ReactFlowNode(**node) for node in result["nodes"]]
+        nodes = []
+        for node_dict in result["nodes"]:
+            node = ReactFlowNode(**node_dict)
+            # Scale coordinates to prevent overlap with large 1200px cards
+            # Gemini typically returns coordinates in 0-1000 range
+            node.position.x *= 3.0
+            node.position.y *= 3.0
+            nodes.append(node)
+            
         edges = [ReactFlowEdge(**edge) for edge in result["edges"]]
         
         # Add metadata
@@ -172,8 +180,9 @@ class ReactFlowBuilderAgent(BaseAgent):
         
         # Layout configuration
         slides_per_row = 4
-        horizontal_spacing = 1000
-        vertical_spacing = 800
+        # Width is 1200, so we need >1200 spacing. 
+        horizontal_spacing = 2000 
+        vertical_spacing = 1500
         
         for i, slide in enumerate(processed_slides):
             # Calculate position

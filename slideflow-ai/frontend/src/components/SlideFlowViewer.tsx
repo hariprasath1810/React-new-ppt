@@ -23,13 +23,14 @@ interface SlideFlowViewerProps {
     metadata?: any;
   };
   jobId: string;
+  onReset: () => void;
 }
 
 const nodeTypes = {
   slideNode: SlideNode,
 };
 
-export default function SlideFlowViewer({ reactflowData, jobId }: SlideFlowViewerProps) {
+export default function SlideFlowViewer({ reactflowData, jobId, onReset }: SlideFlowViewerProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState(reactflowData.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(reactflowData.edges);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
@@ -76,7 +77,7 @@ export default function SlideFlowViewer({ reactflowData, jobId }: SlideFlowViewe
         // Zoom/Pan to the node to make it "occupy screen"
         rfInstance.fitView({
           nodes: [{ id: targetNode.id }],
-          padding: 0.2, // Leave some breathing room
+          padding: 0.1, // Leave some breathing room
           duration: 800, // Smooth 800ms transition
         });
       }
@@ -99,7 +100,7 @@ export default function SlideFlowViewer({ reactflowData, jobId }: SlideFlowViewe
   }, [rfInstance]);
 
   return (
-    <div className="h-[calc(100vh-12rem)] bg-slate-950 rounded-2xl border border-white/10 overflow-hidden shadow-2xl relative group">
+    <div className="fixed inset-0 z-50 bg-slate-50">
        {/* Instruction Overlay */}
        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 bg-black/50 backdrop-blur text-white px-4 py-2 rounded-full text-sm opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border border-white/10">
          Use ⬅️ ➡️ arrow keys to navigate slides
@@ -115,38 +116,47 @@ export default function SlideFlowViewer({ reactflowData, jobId }: SlideFlowViewe
         nodeTypes={nodeTypes}
         fitView
         attributionPosition="bottom-left"
-        className="bg-slate-950"
+        className="bg-slate-50"
       >
         <Background
           variant={BackgroundVariant.Dots}
           gap={20}
           size={1}
-          color="#ffffff"
-          className="opacity-10"
+          color="#cbd5e1"
+          className="opacity-50"
         />
         
         <Controls
-          className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-lg overflow-hidden"
+          className="bg-white shadow-lg border border-slate-200 rounded-lg overflow-hidden text-slate-700"
           showInteractive={false}
         />
         
         <MiniMap
-          className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-lg"
-          maskColor="rgba(0, 0, 0, 0.6)"
+          className="bg-white shadow-lg border border-slate-200 rounded-lg"
+          maskColor="rgba(241, 245, 249, 0.6)"
           nodeColor={(node) => {
-            return '#8b5cf6';
+            return '#3b82f6';
           }}
         />
 
-        <Panel position="top-left" className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-lg px-4 py-2">
-          <div className="text-white">
+        <Panel position="top-left" className="bg-white/80 backdrop-blur shadow-sm border border-slate-200 rounded-lg px-4 py-2">
+          <div className="text-slate-900">
             <p className="text-sm font-semibold">
               {reactflowData.metadata?.total_slides || nodes.length} Slides
             </p>
-            <p className="text-xs text-purple-300">
+            <p className="text-xs text-slate-500">
               {reactflowData.metadata?.theme_id || 'Interactive Flow'}
             </p>
           </div>
+        </Panel>
+
+        <Panel position="top-right" className="flex gap-2">
+            <button 
+                onClick={onReset}
+                className="bg-white/80 backdrop-blur shadow-sm border border-slate-200 px-4 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+            >
+                Exit Presentation
+            </button>
         </Panel>
 
         {selectedNode && (

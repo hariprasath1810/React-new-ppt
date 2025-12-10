@@ -252,6 +252,7 @@ function App() {
               <SlideFlowViewer
                 reactflowData={jobStatus.reactflow_output}
                 jobId={jobId}
+                onReset={handleReset}
               />
             )}
 
