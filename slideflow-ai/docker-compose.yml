@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      # GCS and Redis are optional - commented out by default
+      # - GCS_BUCKET_NAME=${GCS_BUCKET_NAME}
+      # - GCS_PROJECT_ID=${GCS_PROJECT_ID}
+      # - REDIS_HOST=redis
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/temp:/app/temp
+      - ./backend/logs:/app/logs
+    # Redis dependency is optional - comment out if not using Redis
+    # depends_on:
+    #   - redis
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Redis is OPTIONAL - uncomment if you want to use Redis for job queue
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis-data:/data
+  #   restart: unless-stopped
+
+# Uncomment if using Redis
+# volumes:
+#   redis-data:

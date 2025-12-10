@@ -1,0 +1,25 @@
+{
+  "name": "slideflow-ai",
+  "version": "1.0.0",
+  "description": "PPT to ReactFlow Converter powered by Gemini AI",
+  "main": "index.js",
+  "scripts": {
+    "setup": "cd backend && python -m venv venv && cd ../frontend && npm install",
+    "dev:backend": "cd backend && venv\\Scripts\\activate && uvicorn app.main:app --reload",
+    "dev:frontend": "cd frontend && npm run dev",
+    "test:backend": "cd backend && pytest",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down"
+  },
+  "keywords": [
+    "powerpoint",
+    "reactflow",
+    "gemini",
+    "ai",
+    "presentation",
+    "converter"
+  ],
+  "author": "SlideFlow AI Team",
+  "license": "MIT"
+}
